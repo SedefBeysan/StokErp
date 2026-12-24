@@ -1,0 +1,46 @@
+﻿@model StokErp.Models.Product
+
+@{
+    ViewData["Title"] = "Yeni Ürün Tanımla";
+}
+
+<div class="container mt-4" style="max-width: 600px;">
+    <h2 class="mb-3">➕ Yeni Ürün Kartı Oluştur</h2>
+
+    <form asp-action="Create" method="post" class="card p-4 shadow-sm">
+        <div class="mb-3">
+            <label asp-for="SKU" class="form-label fw-bold">Stok Kodu (SKU) *</label>
+            <input asp-for="SKU" class="form-control" placeholder="Örn: PRD-001" required />
+            <span asp-validation-for="SKU" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label fw-bold">Ürün Adı *</label>
+            <input asp-for="Name" class="form-control" placeholder="Örn: Endüstriyel Rulman 6204" required />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Unit" class="form-label fw-bold">Ölçü Birimi *</label>
+                <select asp-for="Unit" class="form-select">
+                    <option value="Adet">Adet</option>
+                    <option value="Kg">Kg</option>
+                    <option value="Metre">Metre</option>
+                    <option value="Litre">Litre</option>
+                    <option value="Kutu">Kutu</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="CriticalStockLevel" class="form-label fw-bold">Kritik Stok Sınırı</label>
+                <input asp-for="CriticalStockLevel" type="number" class="form-control" value="10" min="0" />
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-success">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>

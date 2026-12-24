@@ -1,0 +1,61 @@
+﻿@model StokErp.Models.TransferViewModel
+
+@{
+    ViewData["Title"] = "Depolar Arası Transfer";
+}
+
+<div class="container mt-4" style="max-width: 680px;">
+    <h2 class="mb-3">🔁 Depolar Arası Stok Transferi</h2>
+    <p class="text-muted small">
+        Tek işlemde kaynak depodan çıkış ve hedef depoya giriş kaydı <strong>Database Transaction</strong> ile atomik olarak oluşturulur.
+    </p>
+
+    <form asp-action="Transfer" method="post" class="card p-4 shadow-sm border-warning">
+        <div asp-validation-summary="All" class="text-danger mb-3 fw-semibold"></div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="SourceWarehouseId" class="form-label fw-bold">Kaynak Depo (Çıkış) *</label>
+                <select asp-for="SourceWarehouseId" asp-items="ViewBag.SourceWarehouses" class="form-select" required>
+                    <option value="">-- Çıkış Deposu Seçin --</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="TargetWarehouseId" class="form-label fw-bold">Hedef Depo (Giriş) *</label>
+                <select asp-for="TargetWarehouseId" asp-items="ViewBag.TargetWarehouses" class="form-select" required>
+                    <option value="">-- Giriş Deposu Seçin --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label asp-for="ProductId" class="form-label fw-bold">Ürün Seçimi *</label>
+                <select asp-for="ProductId" asp-items="ViewBag.Products" class="form-select" required>
+                    <option value="">-- Ürün Seçin --</option>
+                </select>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <label asp-for="Quantity" class="form-label fw-bold">Transfer Miktarı *</label>
+                <input asp-for="Quantity" type="number" step="1" min="1" class="form-control" placeholder="Örn: 5" required />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DocumentNo" class="form-label fw-bold">Transfer Belge No (Boş bırakılırsa otomatik üretilir)</label>
+            <input asp-for="DocumentNo" class="form-control" placeholder="Örn: TRF-2026-001" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Note" class="form-label fw-bold">Açıklama / Not</label>
+            <input asp-for="Note" class="form-control" placeholder="Örn: Şube acil sevkiyat" />
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-warning fw-bold">🔁 Transferi Gerçekleştir</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>

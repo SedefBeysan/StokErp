@@ -1,0 +1,203 @@
+﻿@model StokErp.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "ERP Yönetim Paneli";
+}
+
+<div class="container mt-4">
+    <!-- Üst Başlık ve Hızlı İşlem Butonları -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="mb-0 fw-bold">📊 Stok Kontrol ERP Paneli</h2>
+            <small class="text-muted">Anlık depo bakiyeleri, stok değeri ve kritik seviye uyarıları</small>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="StockMovements" asp-action="Create" class="btn btn-success btn-sm fw-semibold">+ Stok Hareketi</a>
+            <a asp-controller="Products" asp-action="Create" class="btn btn-primary btn-sm fw-semibold">+ Yeni Ürün</a>
+            <a asp-controller="Warehouses" asp-action="Create" class="btn btn-outline-dark btn-sm fw-semibold">+ Yeni Depo</a>
+        </div>
+    </div>
+
+    <!-- 4 Adet KPI Özet Kartı -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">TOPLAM ÜRÜN KARTI</div>
+                    <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalProducts</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">AKTİF DEPO SAYISI</div>
+                    <div class="fs-3 fw-bold text-dark mt-1">@Model.TotalWarehouses</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">NET STOK DEĞERİ</div>
+                    <div class="fs-3 fw-bold text-success mt-1">@Model.TotalStockValue.ToString("N2") ₺</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6">
+            <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-semibold">KRİTİK STOK UYARISI</div>
+                    <div class="fs-3 fw-bold @(Model.CriticalProductCount > 0 ? "text-danger" : "text-secondary") mt-1">
+                        @Model.CriticalProductCount
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orta Bölüm: Kritik Stoklar & Depo Bazlı Dağılım -->
+    <div class="row g-4 mb-4">
+        <!-- Sol Tablo: Kritik Stok Uyarıları -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-danger text-white fw-bold d-flex justify-content-between align-items-center">
+                    <span>🚨 Kritik Stok Seviyesindeki Ürünler</span>
+                    <span class="badge bg-light text-danger">@Model.CriticalProductCount Ürün</span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>SKU</th>
+                                <th>Ürün Adı</th>
+                                <th>Mevcut</th>
+                                <th>Kritik Sınır</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.CriticalProducts.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-success py-4 fw-semibold">
+                                        ✅ Kritik seviyenin altında ürün bulunmuyor.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model.CriticalProducts)
+                                {
+                                    <tr>
+                                        <td><span class="badge bg-secondary">@item.SKU</span></td>
+                                        <td class="fw-semibold">@item.Name</td>
+                                        <td class="text-danger fw-bold">@item.CurrentStock @item.Unit</td>
+                                        <td>@item.CriticalLevel @item.Unit</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Tablo: Depo Bazlı Stok Özeti -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-dark text-white fw-bold">
+                    <span>🏭 Depo Bazlı Güncel Stok Dağılımı</span>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Depo</th>
+                                <th>Ürün</th>
+                                <th>Mevcut Miktar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (!Model.WarehouseStocks.Any())
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-4">
+                                        Depolarda henüz stok bakiyesi görünmüyor.
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in Model.WarehouseStocks)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@item.WarehouseName</td>
+                                        <td>
+                                            <span class="badge bg-secondary">@item.ProductSKU</span>
+                                            <span class="ms-1">@item.ProductName</span>
+                                        </td>
+                                        <td class="fw-bold text-primary">@item.StockQuantity @item.Unit</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alt Bölüm: Son 5 Stok Hareketi -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light fw-bold d-flex justify-content-between align-items-center">
+            <span>🕒 Son 5 Stok Hareketi</span>
+            <a asp-controller="StockMovements" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör</a>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>İşlem</th>
+                        <th>Depo</th>
+                        <th>Ürün</th>
+                        <th>Miktar</th>
+                        <th>Belge No</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.RecentMovements.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Henüz hareket kaydı yok.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model.RecentMovements)
+                        {
+                            bool girisMi = m.MovementType == "Giris";
+                            <tr>
+                                <td>@m.MovementDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge @(girisMi ? "bg-success" : "bg-warning text-dark")">
+                                        @(girisMi ? "📥 Giriş" : "📤 Çıkış")
+                                    </span>
+                                </td>
+                                <td>@m.Warehouse?.Name</td>
+                                <td>@m.Product?.SKU - @m.Product?.Name</td>
+                                <td class="fw-bold @(girisMi ? "text-success" : "text-danger")">
+                                    @(girisMi ? "+" : "-")@m.Quantity @m.Product?.Unit
+                                </td>
+                                <td>@(string.IsNullOrEmpty(m.DocumentNo) ? "-" : m.DocumentNo)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

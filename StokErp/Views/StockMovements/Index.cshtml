@@ -1,0 +1,134 @@
+﻿@model IEnumerable<StokErp.Models.StockMovement>
+
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+}
+
+<div class="container mt-4">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            ✅ @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h2>🔄 Stok Hareketleri (Giriş / Çıkış)</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-action="ExportCsv"
+               asp-route-search="@ViewBag.Search"
+               asp-route-warehouseId="@ViewBag.WarehouseId"
+               asp-route-movementType="@ViewBag.MovementType"
+               asp-route-startDate="@ViewBag.StartDate"
+               asp-route-endDate="@ViewBag.EndDate"
+               class="btn btn-success fw-semibold">📥 Excel / CSV İndir</a>
+            <a asp-action="Transfer" class="btn btn-warning fw-semibold">🔁 Depolar Arası Transfer</a>
+            <a asp-action="Create" class="btn btn-primary">+ Yeni Stok Hareketi</a>
+        </div>
+    </div>
+
+    <!-- Çoklu Arama ve Filtreleme Çubuğu -->
+    <form asp-action="Index" method="get" class="card card-body bg-light shadow-sm mb-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Ürün / SKU / Belge / Not</label>
+                <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Örn: TRF- veya Barkod..." />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Depo</label>
+                <select name="warehouseId" asp-items="ViewBag.WarehouseList" class="form-select">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">İşlem Türü</label>
+                <select name="movementType" asp-items="ViewBag.MovementTypeList" class="form-select">
+                    <option value="">Tümü</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Başlangıç</label>
+                <input type="date" name="startDate" value="@ViewBag.StartDate" class="form-control" />
+            </div>
+
+            <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Bitiş</label>
+                <input type="date" name="endDate" value="@ViewBag.EndDate" class="form-control" />
+            </div>
+
+            <div class="col-md-1 d-grid">
+                <button type="submit" class="btn btn-dark fw-semibold" title="Filtrele">🔍</button>
+            </div>
+        </div>
+        <div class="mt-2 text-end">
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Filtreleri Temizle</a>
+        </div>
+    </form>
+
+    <table class="table table-bordered table-hover shadow-sm align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Tarih</th>
+                <th>İşlem Türü</th>
+                <th>Depo</th>
+                <th>Ürün</th>
+                <th>Miktar</th>
+                <th>Birim Fiyat</th>
+                <th>Belge No</th>
+                <th>Açıklama</th>
+                <th style="width: 80px;">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                        Kriterlere uygun stok hareketi bulunamadı.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var item in Model)
+                {
+                    bool girisMi = item.MovementType == "Giris";
+                    <tr>
+                        <td>@item.MovementDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (girisMi)
+                            {
+                                <span class="badge bg-success">📥 Giriş</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">📤 Çıkış</span>
+                            }
+                        </td>
+                        <td>@item.Warehouse?.Name</td>
+                        <td>
+                            <span class="badge bg-secondary">@item.Product?.SKU</span>
+                            <span class="fw-semibold ms-1">@item.Product?.Name</span>
+                        </td>
+                        <td class="fw-bold @(girisMi ? "text-success" : "text-danger")">
+                            @(girisMi ? "+" : "-")@item.Quantity @item.Product?.Unit
+                        </td>
+                        <td>@item.UnitPrice.ToString("N2") ₺</td>
+                        <td>@(string.IsNullOrEmpty(item.DocumentNo) ? "-" : item.DocumentNo)</td>
+                        <td>@(string.IsNullOrEmpty(item.Note) ? "-" : item.Note)</td>
+                        <td>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post"
+                                  onsubmit="return confirm('Bu hareket kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

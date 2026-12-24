@@ -1,0 +1,65 @@
+﻿@model StokErp.Models.StockMovement
+
+@{
+    ViewData["Title"] = "Yeni Stok Hareketi";
+}
+
+<div class="container mt-4" style="max-width: 650px;">
+    <h2 class="mb-3">🔄 Yeni Stok Giriş / Çıkış İşlemi</h2>
+
+    <form asp-action="Create" method="post" class="card p-4 shadow-sm">
+        <div class="mb-3">
+            <label asp-for="MovementType" class="form-label fw-bold">İşlem Türü *</label>
+            <select asp-for="MovementType" class="form-select">
+                <option value="Giris">📥 Stok Girişi (Mal Kabul / Satın Alma)</option>
+                <option value="Cikis">📤 Stok Çıkışı (Sevkiyat / Sarf)</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="WarehouseId" class="form-label fw-bold">Depo Seçimi *</label>
+                <select asp-for="WarehouseId" asp-items="ViewBag.Warehouses" class="form-select" required>
+                    <option value="">-- Depo Seçin --</option>
+                </select>
+                <span asp-validation-for="WarehouseId" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ProductId" class="form-label fw-bold">Ürün Seçimi *</label>
+                <select asp-for="ProductId" asp-items="ViewBag.Products" class="form-select" required>
+                    <option value="">-- Ürün Seçin --</option>
+                </select>
+                <span asp-validation-for="ProductId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Quantity" class="form-label fw-bold">Miktar *</label>
+                <input asp-for="Quantity" type="number" step="0.01" min="0.01" class="form-control" placeholder="Örn: 25" required />
+                <span asp-validation-for="Quantity" class="text-danger fw-semibold"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="UnitPrice" class="form-label fw-bold">Birim Fiyat (₺)</label>
+                <input asp-for="UnitPrice" type="number" step="0.01" min="0" value="0" class="form-control" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DocumentNo" class="form-label fw-bold">İrsaliye / Fatura No</label>
+            <input asp-for="DocumentNo" class="form-control" placeholder="Örn: IRS-2026-001" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Note" class="form-label fw-bold">Açıklama / Not</label>
+            <input asp-for="Note" class="form-control" placeholder="Örn: Tedarikçi teslimatı" />
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <button type="submit" class="btn btn-success">Hareketi Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>
